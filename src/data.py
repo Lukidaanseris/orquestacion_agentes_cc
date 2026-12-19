@@ -17,6 +17,7 @@ LIGHT_COLUMNS = (
     "provider",
     "run",
     "instance_id",
+    "trial_name",
     "status",
     "reward",
     "resolved",

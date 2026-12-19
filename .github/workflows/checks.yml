@@ -1,0 +1,26 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Notebooks sin salidas
+        run: |
+          status=0
+          for nb in notebooks/*.ipynb; do
+            if ! jq -e '[.cells[] | select(.cell_type == "code" and ((.outputs // []) | length) > 0)] | length == 0' "$nb" > /dev/null; then
+              echo "::error file=$nb::El notebook tiene salidas. En Colab activa Editar > Configuración del notebook > Omitir resultado de celdas de código al guardar."
+              status=1
+            fi
+          done
+          exit $status
+
+      - name: Lint de src/
+        run: pipx run ruff check src/
